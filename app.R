@@ -22,6 +22,20 @@ players$Player.Name[grepl("^PEL", players$Player.Name)]      <- "PELE (Edson Ara
 players <- players %>%
   mutate(Goals = replace_na(str_count(Event, "\\bG\\d+"), 0) + replace_na(str_count(Event, "\\bP\\d+"), 0))
 
+# Complete event tokens in the source data include a minute and apostrophe:
+# G40', W51' (own goal), RSY52', IH46', and OH46', for example.
+event_patterns <- c(
+  G   = "\\bG[0-9]+'",
+  W   = "\\bW[0-9]+'",
+  P   = "\\bP[0-9]+'",
+  Y   = "\\bY[0-9]+'",
+  R   = "\\bR[0-9]+'",
+  RSY = "\\bRSY[0-9]+'",
+  MP  = "\\bMP[0-9]+'",
+  I   = "\\bI(H)?[0-9]+'",
+  O   = "\\bO(H)?[0-9]+'"
+)
+
 match_year <- matches %>% select(MatchID, Year, Stage, Home.Team.Name, Away.Team.Name)
 player_goals <- players %>% left_join(match_year, by = "MatchID")
 
@@ -190,7 +204,7 @@ ui <- navbarPage(
               "Select Event Types:",
               choices = c(
                 "Goal" = "G", "Penalty" = "P", "Yellow Card" = "Y", 
-                "Red Card" = "R", "Second Yellow / Red" = "RSY", "Own Goal" = "OG", 
+                "Red Card" = "R", "Second Yellow / Red" = "RSY", "Own Goal" = "W", 
                 "Missed Penalty" = "MP", "Sub In" = "I", "Sub Out" = "O"
               ),
               selected = c("G", "P", "Y", "R")
@@ -382,9 +396,16 @@ server <- function(input, output, session) {
   observe({
     req(input$event_types)
     
+    selected_event_pattern <- paste(
+      event_patterns[input$event_types],
+      collapse = "|"
+    )
+
     avail_players <- players %>%
-      filter(!is.na(Event)) %>%
-      filter(stringr::str_detect(Event, paste(input$event_types, collapse = "|"))) %>%
+      filter(stringr::str_detect(
+        tidyr::replace_na(Event, ""),
+        selected_event_pattern
+      )) %>%
       distinct(Player.Name) %>%
       arrange(Player.Name) %>%
       pull(Player.Name)
@@ -406,24 +427,9 @@ server <- function(input, output, session) {
     req(input$event_types, input$selected_event_players)
     
     event_names <- c(
-      G = "Goal", OG = "Own Goal", Y = "Yellow Card", R = "Red Card",
+      G = "Goal", W = "Own Goal", Y = "Yellow Card", R = "Red Card",
       RSY = "Second Yellow / Red", P = "Penalty Scored", MP = "Missed Penalty",
       I = "Substitution In", O = "Substitution Out"
-    )
-    
-    # Match complete event tokens so G does not count OG and P does not count MP.
-    # In this dataset, event codes include a minute and apostrophe (for example G40').
-    # RSY is the dataset's red-card-after-second-yellow code; MP is a missed penalty.
-    event_patterns <- c(
-      G  = "\\bG[0-9]+'",
-      P  = "\\bP[0-9]+'",
-      Y  = "\\bY[0-9]+'",
-      R  = "\\bR[0-9]+'",
-      RSY = "\\bRSY[0-9]+'",
-      OG = "\\bOG[0-9]+'",
-      MP = "\\bMP[0-9]+'",
-      I  = "\\bI[0-9]+'",
-      O  = "\\bO[0-9]+'"
     )
 
     bind_rows(lapply(input$event_types, function(ev) {
