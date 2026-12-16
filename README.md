@@ -38,7 +38,7 @@ The app expects the three CSV files to remain in the same directory as `app.R`.
 
 ## Implementation notes
 
-The application uses Shiny reactive inputs and outputs, dplyr/tidyr data transformations, ggplot2 graphics, and Plotly for interactive exploration. Event-code counting uses complete event tokens to avoid counting an own goal as a regular goal or a missed penalty as a scored penalty.
+The application uses Shiny reactive inputs and outputs, dplyr/tidyr data transformations, ggplot2 graphics, and Plotly for interactive exploration. Event parsing uses the codes present in the supplied CSV: `G` (goal), `W` (own goal), `P` (scored penalty), `MP` (missed penalty), `Y` (yellow card), `R` (red card), `RSY` (second-yellow dismissal), and `I`/`IH` and `O`/`OH` (substitutions, including half-time changes). The parser matches complete code-and-minute tokens, so one event type is not mistakenly counted as another.
 
 ## Limitations and possible extensions
 
