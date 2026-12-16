@@ -411,10 +411,26 @@ server <- function(input, output, session) {
       I = "Substitution In", O = "Substitution Out"
     )
     
+    # Match complete event tokens so G does not count OG and P does not count MP.
+    event_patterns <- c(
+      G  = "\\bG[0-9]+\\b",
+      P  = "\\bP[0-9]+\\b",
+      Y  = "\\bY[0-9]+\\b",
+      R  = "\\bR[0-9]+\\b",
+      SY = "\\bSY\\b",
+      OG = "\\bOG\\b",
+      MP = "\\bMP\\b",
+      I  = "\\bI\\b",
+      O  = "\\bO\\b"
+    )
+
     bind_rows(lapply(input$event_types, function(ev) {
       players %>%
         filter(Player.Name %in% input$selected_event_players) %>%
-        mutate(Count = stringr::str_count(Event, ev)) %>%
+        mutate(Count = stringr::str_count(
+          tidyr::replace_na(Event, ""),
+          event_patterns[[ev]]
+        )) %>%
         filter(Count > 0) %>%
         group_by(Player.Name) %>%
         summarize(Count = sum(Count), .groups = "drop") %>%
