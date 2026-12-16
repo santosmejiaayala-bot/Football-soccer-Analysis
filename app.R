@@ -412,16 +412,18 @@ server <- function(input, output, session) {
     )
     
     # Match complete event tokens so G does not count OG and P does not count MP.
+    # In this dataset, event codes include a minute and apostrophe (for example G40').
+    # RSY is the dataset's red-card-after-second-yellow code; MP is a missed penalty.
     event_patterns <- c(
-      G  = "\\bG[0-9]+\\b",
-      P  = "\\bP[0-9]+\\b",
-      Y  = "\\bY[0-9]+\\b",
-      R  = "\\bR[0-9]+\\b",
-      SY = "\\bSY\\b",
-      OG = "\\bOG\\b",
-      MP = "\\bMP\\b",
-      I  = "\\bI\\b",
-      O  = "\\bO\\b"
+      G  = "\\bG[0-9]+'",
+      P  = "\\bP[0-9]+'",
+      Y  = "\\bY[0-9]+'",
+      R  = "\\bR[0-9]+'",
+      SY = "\\bRSY[0-9]+'",
+      OG = "\\bOG[0-9]+'",
+      MP = "\\bMP[0-9]+'",
+      I  = "\\bI[0-9]+'",
+      O  = "\\bO[0-9]+'"
     )
 
     bind_rows(lapply(input$event_types, function(ev) {
