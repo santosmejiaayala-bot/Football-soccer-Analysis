@@ -190,7 +190,7 @@ ui <- navbarPage(
               "Select Event Types:",
               choices = c(
                 "Goal" = "G", "Penalty" = "P", "Yellow Card" = "Y", 
-                "Red Card" = "R", "Second Yellow" = "SY", "Own Goal" = "OG", 
+                "Red Card" = "R", "Second Yellow / Red" = "RSY", "Own Goal" = "OG", 
                 "Missed Penalty" = "MP", "Sub In" = "I", "Sub Out" = "O"
               ),
               selected = c("G", "P", "Y", "R")
@@ -407,7 +407,7 @@ server <- function(input, output, session) {
     
     event_names <- c(
       G = "Goal", OG = "Own Goal", Y = "Yellow Card", R = "Red Card",
-      SY = "Second Yellow", P = "Penalty Scored", MP = "Missed Penalty",
+      RSY = "Second Yellow / Red", P = "Penalty Scored", MP = "Missed Penalty",
       I = "Substitution In", O = "Substitution Out"
     )
     
@@ -419,7 +419,7 @@ server <- function(input, output, session) {
       P  = "\\bP[0-9]+'",
       Y  = "\\bY[0-9]+'",
       R  = "\\bR[0-9]+'",
-      SY = "\\bRSY[0-9]+'",
+      RSY = "\\bRSY[0-9]+'",
       OG = "\\bOG[0-9]+'",
       MP = "\\bMP[0-9]+'",
       I  = "\\bI[0-9]+'",
